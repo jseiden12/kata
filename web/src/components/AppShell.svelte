@@ -599,12 +599,10 @@
 
   let githubRepository = $state('')
   let githubError = $state('')
-  let githubImporting = $state(false)
   $effect(() => {
     void draftFenceGeneration
     githubRepository = ''
     githubError = ''
-    githubImporting = false
   })
   let firstDraft = $state('')
   let workspaceEmpty = $derived(
@@ -635,15 +633,12 @@
 
   async function importGitHub(): Promise<void> {
     githubError = ''
-    githubImporting = true
     const generation = draftFenceGeneration
     try {
       await onImportGitHub(githubRepository.trim())
     } catch (error) {
       if (generation === draftFenceGeneration)
         githubError = error instanceof Error ? error.message : 'Could not import GitHub issues.'
-    } finally {
-      if (generation === draftFenceGeneration) githubImporting = false
     }
   }
 
@@ -867,13 +862,13 @@
               aria-label="GitHub repository"
               placeholder="dana/site"
               bind:value={githubRepository}
-              disabled={mutationPending || githubImporting}
+              disabled={mutationPending}
             />
             <Button
               size="sm"
               label="Import and keep in sync"
               type="submit"
-              disabled={mutationPending || githubImporting || !githubRepository.trim()}
+              disabled={mutationPending || !githubRepository.trim()}
             />
           </form>
           {#if githubError}<p role="alert">{githubError}</p>{/if}
@@ -1194,7 +1189,7 @@
           <Button
             size="sm"
             label="Retry GitHub import"
-            disabled={mutationPending || githubImporting}
+            disabled={mutationPending}
             onclick={() => void importGitHub()}
           />
         </div>
